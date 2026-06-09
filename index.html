@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>太空躲避遊戲</title>
+    <style>
+        body { text-align: center; background: #222; color: white; }
+        canvas { background: #000; display: block; margin: 20px auto; border: 2px solid #fff; }
+    </style>
+</head>
+<body>
+    <h1>使用左右鍵閃避隕石</h1>
+    <canvas id="gameCanvas" width="400" height="600"></canvas>
+    <script>
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+
+        let player = { x: 180, y: 550, w: 40, h: 40 };
+        let enemies = [];
+        let score = 0;
+
+        // 監聽鍵盤
+        window.addEventListener("keydown", (e) => {
+            if (e.key === "ArrowLeft" && player.x > 0) player.x -= 20;
+            if (e.key === "ArrowRight" && player.x < 360) player.x += 20;
+        });
+
+        function update() {
+            // 隨機產生隕石
+            if (Math.random() < 0.05) {
+                enemies.push({ x: Math.random() * 360, y: 0, w: 30, h: 30 });
+            }
+
+            // 更新隕石位置
+            enemies.forEach((e, index) => {
+                e.y += 5; // 掉落速度
+                // 碰撞偵測
+                if (e.y > player.y && e.x < player.x + player.w && e.x + e.w > player.x) {
+                    alert("遊戲結束！分數：" + score);
+                    location.reload();
+                }
+                if (e.y > 600) {
+                    enemies.splice(index, 1);
+                    score++;
+                }
+            });
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, 400, 600);
+            // 畫飛船
+            ctx.fillStyle = "#0af";
+            ctx.fillRect(player.x, player.y, player.w, player.h);
+            // 畫隕石
+            ctx.fillStyle = "#f55";
+            enemies.forEach(e => ctx.fillRect(e.x, e.y, e.w, e.h));
+            // 畫分數
+            ctx.fillStyle = "white";
+            ctx.fillText("Score: " + score, 10, 20);
+        }
+
+        function gameLoop() {
+            update();
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+
+        gameLoop();
+    </script>
+</body>
+</html>
